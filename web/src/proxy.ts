@@ -6,7 +6,7 @@ import { SUPABASE_KEY, SUPABASE_URL, supabaseConfigured } from "@/lib/supabase/e
 // A signed-in person is sent on to the dashboard instead.
 const SIGNED_OUT_PAGES = new Set(["/login", "/verify", "/forgot-password"]);
 // Pages anyone may read, signed in or not.
-const OPEN_PAGES = new Set(["/privacy", "/auth/confirm", "/auth/callback"]);
+const OPEN_PAGES = new Set(["/about", "/privacy", "/auth/confirm", "/auth/callback"]);
 
 // Layer one of three: refreshes the session and sends signed-out visitors to /login.
 // Server pages then re-check the role, and Postgres RLS decides what comes back.
@@ -63,6 +63,10 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // The detector's model and runtime files are static and already public in the repository.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|models/|ort/|.*\\.(?:svg|png|jpg|webp|ico)$).*)"],
+  // The detector's model and runtime files are static and already public in the repository. So are
+  // the icons, the link preview image, robots.txt, the sitemap and the web app manifest, which
+  // search engines and chat apps fetch without signing in.
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|manifest.webmanifest|opengraph-image|icons/|models/|ort/|.*\\.(?:svg|png|jpg|webp|ico)$).*)",
+  ],
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, Download, FileWarning, KeyRound, Layers, LayoutDashboard, LogOut, Menu, Settings, Shield, ShieldCheck, Users, Video, X } from "lucide-react";
+import { BarChart3, Download, FileWarning, Info, KeyRound, Layers, LayoutDashboard, LogOut, Menu, Settings, Shield, ShieldCheck, Users, Video, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -83,6 +83,10 @@ export function AppShell({
             <Download className="size-4" aria-hidden />
             Android app
           </a>
+          <Link href="/about" className="flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm text-ink-2 hover:bg-surface-2">
+            <Info className="size-4" aria-hidden />
+            About us
+          </Link>
         </nav>
         <div className="flex items-center justify-between gap-2 border-t border-line p-3">
           <div className="min-w-0 px-1">

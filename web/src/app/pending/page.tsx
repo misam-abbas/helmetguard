@@ -1,12 +1,13 @@
 import { Clock3, ShieldOff } from "lucide-react";
 import type { Metadata } from "next";
+import { PRIVATE_PAGE } from "@/lib/site";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SubmitButton } from "@/components/SubmitButton";
 import { getCurrentUser } from "@/lib/auth";
 import { signOut } from "../login/actions";
 
-export const metadata: Metadata = { title: "Account status" };
+export const metadata: Metadata = { title: "Account status", ...PRIVATE_PAGE };
 
 export default async function PendingPage() {
   const current = await getCurrentUser();

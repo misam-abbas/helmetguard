@@ -1,11 +1,31 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { EmailLinkForwarder } from "@/components/EmailLinkForwarder";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
+// Defaults for every page. Public pages (About, Sign in, Privacy) set their own title, description
+// and canonical address with publicPage(); signed-in and email-link pages opt out of search with
+// PRIVATE_PAGE. The icons, the link preview image, robots.txt, the sitemap and the web app
+// manifest come from the files of those names in this folder.
 export const metadata: Metadata = {
-  title: { default: "HelmetGuard", template: "%s · HelmetGuard" },
-  description: "Review AI helmet alerts captured by the HelmetGuard Android app.",
-  robots: { index: false, follow: false },
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  title: { default: SITE_TITLE, template: `%s · ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  keywords: ["helmet detection", "motorcycle helmet", "no helmet detection", "road safety", "AI", "YOLO", "Android app", "Pakistan", "Karachi"],
+  authors: [{ name: "Misam Abbas" }, { name: "Syed Wasi Hyder Shah" }, { name: "Huzaifa Abbasi" }, { name: "Muhammad Noonari" }],
+  creator: "The HelmetGuard team",
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "en_US", url: "/", title: SITE_TITLE, description: SITE_DESCRIPTION },
+  twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION },
+  robots: { index: true, follow: true },
+  formatDetection: { email: false, telephone: false, address: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4f3ef" },
+    { media: "(prefers-color-scheme: dark)", color: "#121211" },
+  ],
 };
 
 // Runs before first paint so a saved dark theme never flashes light.

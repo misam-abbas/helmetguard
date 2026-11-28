@@ -1,5 +1,6 @@
 import { KeyRound } from "lucide-react";
 import type { Metadata } from "next";
+import { PRIVATE_PAGE } from "@/lib/site";
 import Link from "next/link";
 import { PasswordInput } from "@/components/PasswordInput";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -9,7 +10,7 @@ import { pendingEmail } from "@/lib/pending-email";
 import { AUTH_MESSAGES } from "@/lib/supabase/email";
 import { requestPasswordReset, resetPassword } from "../login/actions";
 
-export const metadata: Metadata = { title: "Reset your password" };
+export const metadata: Metadata = { title: "Reset your password", ...PRIVATE_PAGE };
 
 const ERRORS: Record<string, string> = {
   ...AUTH_MESSAGES,

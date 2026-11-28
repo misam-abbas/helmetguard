@@ -1,5 +1,6 @@
 import { MailCheck } from "lucide-react";
 import type { Metadata } from "next";
+import { PRIVATE_PAGE } from "@/lib/site";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -9,7 +10,7 @@ import { pendingEmail } from "@/lib/pending-email";
 import { AUTH_MESSAGES } from "@/lib/supabase/email";
 import { resendSignupCode, verifySignup } from "../login/actions";
 
-export const metadata: Metadata = { title: "Confirm your email" };
+export const metadata: Metadata = { title: "Confirm your email", ...PRIVATE_PAGE };
 
 const ERRORS: Record<string, string> = {
   ...AUTH_MESSAGES,

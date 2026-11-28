@@ -1,5 +1,6 @@
 import { Download, Shield } from "lucide-react";
 import type { Metadata } from "next";
+import { publicPage } from "@/lib/site";
 import Link from "next/link";
 import { PasswordInput } from "@/components/PasswordInput";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -9,7 +10,11 @@ import { param, type SearchParams } from "@/lib/filters";
 import { AUTH_MESSAGES } from "@/lib/supabase/email";
 import { signIn, signUp } from "./actions";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = publicPage(
+  "/login",
+  "Sign in",
+  "Sign in to review the AI helmet alerts from the HelmetGuard Android app and the website's video analysis, or download the Android app.",
+);
 
 const ERRORS: Record<string, string> = {
   ...AUTH_MESSAGES,
@@ -89,7 +94,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <Download className="size-4" aria-hidden /> Download the Android app
           </a>
         </section>
-        <p className="mt-6 text-xs text-ink-3">
+        <p className="mt-6 flex gap-4 text-xs text-ink-3">
+          <Link href="/about" className="underline underline-offset-2">
+            About us
+          </Link>
           <Link href="/privacy" className="underline underline-offset-2">
             Privacy notice
           </Link>

@@ -1,9 +1,14 @@
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
+import { publicPage } from "@/lib/site";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 
-export const metadata: Metadata = { title: "Privacy and data notice" };
+export const metadata: Metadata = publicPage(
+  "/privacy",
+  "Privacy and data notice",
+  "How HelmetGuard treats the riders it records: what is collected, who can see it and how long it is kept. No number plates are read and no faces are recognised.",
+);
 
 const SECTIONS = [
   {
@@ -65,6 +70,11 @@ export default async function PrivacyPage() {
           </section>
         ))}
       </div>
+      <p className="mt-8 text-xs text-ink-3">
+        <Link href="/about" className="underline underline-offset-2">
+          About the HelmetGuard team
+        </Link>
+      </p>
     </main>
   );
 }

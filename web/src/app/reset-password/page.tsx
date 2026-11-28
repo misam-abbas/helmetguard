@@ -1,5 +1,6 @@
 import { KeyRound } from "lucide-react";
 import type { Metadata } from "next";
+import { PRIVATE_PAGE } from "@/lib/site";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PasswordInput } from "@/components/PasswordInput";
@@ -10,7 +11,7 @@ import { AUTH_MESSAGES } from "@/lib/supabase/email";
 import { createClient } from "@/lib/supabase/server";
 import { setNewPassword } from "../login/actions";
 
-export const metadata: Metadata = { title: "Choose a new password" };
+export const metadata: Metadata = { title: "Choose a new password", ...PRIVATE_PAGE };
 
 const ERRORS: Record<string, string> = {
   ...AUTH_MESSAGES,
