@@ -64,9 +64,10 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // The detector's model and runtime files are static and already public in the repository. So are
-  // the icons, the link preview image, robots.txt, the sitemap and the web app manifest, which
-  // search engines and chat apps fetch without signing in.
+  // the icons, the link preview image, robots.txt, the sitemap, the web app manifest and Google
+  // Search Console's ownership file (public/google….html), which search engines and chat apps
+  // fetch without signing in.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|manifest.webmanifest|opengraph-image|icons/|models/|ort/|.*\\.(?:svg|png|jpg|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|manifest.webmanifest|opengraph-image|icons/|models/|ort/|google.*\\.html$|.*\\.(?:svg|png|jpg|webp|ico)$).*)",
   ],
 };
