@@ -4,7 +4,7 @@ import { Download, Play, Square, Upload } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { finishVideoSession, saveVideoViolation, startVideoSession } from "@/app/(dash)/detect/actions";
-import { detect, loadModels, photo, scratch, threadCount, thumbnail } from "@/lib/detect/analyzer";
+import { detect, loadingText, loadModels, photo, scratch, threadCount, thumbnail, type LoadProgress } from "@/lib/detect/analyzer";
 import { browserKey, browserName, corners, sessionTotals, violationForm } from "@/lib/detect/save";
 import type { VideoSessionEnd } from "@/lib/detect/save-types";
 import { DEFAULT_RULES, MAX_MISSED_FRAMES, Tracker, type Head, type Track } from "@/lib/detect/tracking";
@@ -110,6 +110,7 @@ export function VideoAnalyzer() {
   const [progress, setProgress] = useState<Progress>({ positionMs: 0, durationMs: 0, frames: 0, msPerFrame: 0, motorcycles: 0 });
   const [results, setResults] = useState<Result[]>([]);
   const [engine, setEngine] = useState<string | null>(null);
+  const [download, setDownload] = useState<LoadProgress | null>(null);
   const [saving, setSaving] = useState<Saving>(NOT_SAVING);
   const view = useRef<HTMLCanvasElement>(null);
   const stopRequested = useRef(false);
@@ -123,6 +124,7 @@ export function VideoAnalyzer() {
     setError(null);
     setResults([]);
     setSaving(NOT_SAVING);
+    setDownload(null);
     setStatus("loading");
     const url = URL.createObjectURL(file);
 
@@ -186,7 +188,7 @@ export function VideoAnalyzer() {
     };
 
     try {
-      const models = await loadModels();
+      const models = await loadModels(setDownload);
       const threads = threadCount();
       setEngine(`Models ${models.version}, ${models.stage1.size} px, ${threads} CPU ${threads === 1 ? "thread" : "threads"}`);
       const kinds = models.stage2.classes.map((c) => c.toLowerCase());
@@ -357,7 +359,7 @@ export function VideoAnalyzer() {
       </Card>
 
       {error && <Notice tone="bad">{error}</Notice>}
-      {status === "loading" && <Notice tone="warn">Loading the detection models. The first time takes a little longer.</Notice>}
+      {status === "loading" && <Notice tone="warn">{loadingText(download)}</Notice>}
       {!saving.on && saving.problem && status !== "idle" && (
         <Notice tone="bad">This analysis is not being saved to Violations: {saving.problem}</Notice>
       )}

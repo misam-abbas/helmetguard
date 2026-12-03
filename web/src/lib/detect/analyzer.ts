@@ -1,6 +1,7 @@
 // Browser-only: runs the same two ONNX models as the Android app, on the user's own computer.
 // The video never leaves the browser; only alerts and their photos are saved (lib/detect/save.ts).
 import type { InferenceSession, Tensor } from "onnxruntime-web";
+import { clearDetectorCache, downloadFile, type OnBytes } from "./download";
 import type { Photo } from "./tracking";
 import { letterboxMapping, parseOutput, toSource, type Box, type Detection } from "./yolo";
 
@@ -22,26 +23,75 @@ export function threadCount(): number {
   return Math.min(4, Math.max(1, Math.floor((navigator.hardwareConcurrency || 2) / 2)));
 }
 
-export function loadModels(): Promise<Models> {
+/** Bytes of the detector's files received so far, and their total (0 until every size is known). */
+export type LoadProgress = { loaded: number; total: number };
+
+const RUNTIME = "ort-wasm-simd-threaded.wasm";
+
+export function loadModels(onProgress?: (progress: LoadProgress) => void): Promise<Models> {
   cached ??= (async () => {
     const ort = await import("onnxruntime-web/wasm");
+    const manifestBytes = await downloadFile("/models/models.json", "", "the list of detection models", { cacheStorage: null });
+    const manifest = JSON.parse(new TextDecoder().decode(manifestBytes)) as { version: string; stage1: ManifestEntry; stage2: ManifestEntry };
+
+    // The runtime and the models are downloaded here, with retries and a saved copy, rather than by
+    // ONNX Runtime itself, whose one try ends in "both async and sync fetching of the wasm failed".
+    const track = progressOf(3, onProgress);
+    const model = (entry: ManifestEntry, label: string, index: number) =>
+      downloadFile(`/models/${entry.file}`, `/models/${entry.file}?v=${encodeURIComponent(manifest.version)}`, label, { onProgress: track(index) });
+    const [runtime, model1, model2] = await Promise.all([
+      downloadFile(`/ort/${RUNTIME}`, `/ort/${RUNTIME}?v=${ort.env.versions.web ?? "1"}`, "the detector’s AI runtime", { onProgress: track(0) }),
+      model(manifest.stage1, "the motorcycle model", 1),
+      model(manifest.stage2, "the head model", 2),
+    ]);
+
+    // Handed over directly, the runtime file is not fetched again; /ort/ still serves its small loader.
     ort.env.wasm.wasmPaths = "/ort/";
+    ort.env.wasm.wasmBinary = runtime;
     ort.env.wasm.numThreads = threadCount();
-    const response = await fetch("/models/models.json");
-    if (!response.ok) throw new Error("The detection models are missing from this site.");
-    const manifest = (await response.json()) as { version: string; stage1: ManifestEntry; stage2: ManifestEntry };
-    const open = async (entry: ManifestEntry): Promise<Stage> => ({
-      session: await ort.InferenceSession.create(`/models/${entry.file}`, { executionProviders: ["wasm"], graphOptimizationLevel: "all" }),
-      size: entry.input,
-      classes: entry.classes,
-    });
-    const [stage1, stage2] = await Promise.all([open(manifest.stage1), open(manifest.stage2)]);
-    return { ort, version: manifest.version, stage1, stage2 };
+    try {
+      const open = async (bytes: Uint8Array, entry: ManifestEntry): Promise<Stage> => ({
+        session: await ort.InferenceSession.create(bytes, { executionProviders: ["wasm"], graphOptimizationLevel: "all" }),
+        size: entry.input,
+        classes: entry.classes,
+      });
+      const [stage1, stage2] = await Promise.all([open(model1, manifest.stage1), open(model2, manifest.stage2)]);
+      return { ort, version: manifest.version, stage1, stage2 };
+    } catch (error) {
+      // A damaged saved copy must not break the page for good: the next try downloads fresh files.
+      await clearDetectorCache();
+      const reason = error instanceof Error ? error.message : String(error);
+      throw new Error(`The detector couldn’t start in this browser (${reason}). Reload the page and try again.`);
+    }
   })().catch((error) => {
     cached = null;
     throw error;
   });
   return cached;
+}
+
+const megabytes = (bytes: number) => (bytes / 1e6).toFixed(1);
+
+/** What the page says while the detector's files download and start. */
+export function loadingText(download: LoadProgress | null): string {
+  if (!download || download.loaded === 0) {
+    return "Loading the detector. The first time it downloads about 25 MB, then this browser keeps a copy.";
+  }
+  if (download.total > 0 && download.loaded >= download.total) return "Starting the detector…";
+  const of = download.total > 0 ? ` of ${megabytes(download.total)}` : "";
+  return `Downloading the detector: ${megabytes(download.loaded)}${of} MB. This browser keeps a copy for next time.`;
+}
+
+/** Adds up the progress of several downloads into one figure for the page. */
+function progressOf(files: number, report?: (progress: LoadProgress) => void): (index: number) => OnBytes {
+  const loaded: number[] = Array(files).fill(0);
+  const totals: number[] = Array(files).fill(0);
+  const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+  return (index) => (bytes, size) => {
+    loaded[index] = bytes;
+    totals[index] = size;
+    report?.({ loaded: sum(loaded), total: totals.every((t) => t > 0) ? sum(totals) : 0 });
+  };
 }
 
 export type Scratch = { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D };
